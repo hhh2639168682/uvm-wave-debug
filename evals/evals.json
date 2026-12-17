@@ -1,0 +1,25 @@
+{
+  "skill_name": "uvm-wave-debug",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "我的 UVM 链路回归跑挂了，test case 是 tc_hotplug_recovery（seed=466）。现象是 DUT1 侧收到大量 NACK/retry，而且 DUT0 的 outbound FSM 反复进入 error_stop 状态。波形在 sim/waves/tc_hotplug_recovery.fst，filelist 是 rtl/dut.f，DUT 顶层是 tb_top.u_dut0 和 tb_top.u_dut1。帮我定位根因。",
+      "expected_output": "Uses wave-mcp (prepare_session + session_info + find_instances/signal_values/sample_at_clock/fsm_transitions/active_drivers) to compare both DUT instances around the earliest divergence, traces the ack/seq ID mismatch back to the RTL driver logic, and outputs a structured localization report with timeline, signal evidence table, RTL citations, and Gate A confirmation stop before editing code."
+    },
+    {
+      "id": 2,
+      "prompt": "UVM 仿真 timeout 了，test case 在等 tb_top.u_dut.link_ready 拉高，但等了 100us 都没起来。log 最后停在 'Waiting for DUT link_ready...'，波形是 sim/timeout_debug.vcd，RTL filelist 是 sim/rtl.f。帮我查一下为什么链路训练卡住了。",
+      "expected_output": "Uses wave-mcp prepare_session (auto-converting VCD to FST) and session_info, locates the link-training FSM via find_instances/list_signals, inspects transitions with fsm_transitions and sample_at_clock, checks blocking guard conditions with active_drivers or trace_value, and reports the stuck stage and root cause."
+    },
+    {
+      "id": 3,
+      "prompt": "scoreboard 报 mismatch：packet #47 第 2 个 beat expected data=0xDEAD_BEEF，actual data=0x0000_0000，失败时间 42150ns。波形在 sim/sb_mismatch.fsdb，filelist 在 sim/dut.f。请从波形定位数据是在 RX 流水线哪一级变成 0 的。",
+      "expected_output": "Uses wave-mcp prepare_session and session_info, queries a narrow window around 42150ns with signal_values or sample_at_clock, traces the zeroed data backward across RX pipeline stages using active_drivers and trace_value (or trace_x if X-propagated), cross-checks the RTL lines, and presents a clear causal evidence chain."
+    },
+    {
+      "id": 4,
+      "prompt": "我有 pass.fst 和 fail.fst 两份波形，fail 用例在 85us 附近 tb_top.u_dut.error_flag 拉高，请帮我找出最早分歧信号并追踪它的驱动与扇入。",
+      "expected_output": "Uses wave-mcp diff_waveforms to find the earliest diverging signal and timestamp between pass.fst and fail.fst, then calls signal_drivers, signal_fanin, active_drivers, and trace_value to pinpoint the upstream cause, optionally presenting suspect signals via open_wave_view."
+    }
+  ]
+}
